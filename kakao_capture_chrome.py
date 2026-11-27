@@ -54,7 +54,9 @@ def find_and_click_first_result(cdp: Cdp) -> bool:
     # The address-result anchor Kakao renders under the "주소 N" heading.
     click_script = r"""
 (() => {
-  const candidates = Array.from(document.querySelectorAll('.placelist .item_search, .search_list .link_name, a.link_name, li.PlaceItem'));
+  // 주소 결과(지번)를 먼저 — 장소 결과가 '산92' 등산로 같은 엉뚱한 곳을 먼저 잡는 일이 있었다(11-19 예시1동 ○○).
+  const addr = Array.from(document.querySelectorAll('[id="info.search.address.list"] a.link_addr'));
+  const candidates = addr.concat(Array.from(document.querySelectorAll('.placelist .item_search, .search_list .link_name, a.link_name, li.PlaceItem')));
   for (const el of candidates) {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) {

@@ -48,6 +48,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*", help="보낼 파일(직접 지정할 때)")
     ap.add_argument("--case", default="", help="첫 필지 '<동> <지번>' — 합본 Word + 문구 txt를 찾아 보냄")
+    ap.add_argument("--root", default="", help="Word·문구가 있는 폴더(기본: 이 저장소 루트)")
     ap.add_argument("--images", default="", help="JPG가 들어 있는 폴더(직접 지정 방식에서만)")
     ap.add_argument("--to", default="")
     ap.add_argument("--dry-run", action="store_true", help="보낼 목록만 보여 주고 끝")
@@ -56,7 +57,7 @@ def main() -> int:
 
     if a.case:
         from case_files import ensure_merged, word_for_mail
-        found = ensure_merged(a.case)
+        found = ensure_merged(a.case, Path(a.root).expanduser() if a.root else ROOT)
         files = [p for p in (word_for_mail(found), found.get("phrase")) if p]
         if not files:
             print(f"'{a.case}' 건의 Word·문구 파일이 없습니다.")
